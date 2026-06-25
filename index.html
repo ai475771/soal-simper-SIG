@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Lengkap K3 Lifting & Rigging (2026)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #2980b9;
+            margin-top: 30px;
+            background: #eaf2f8;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .question-block {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+            background: #fafbfc;
+            transition: all 0.3s ease;
+        }
+        .question-block:hover {
+            border-color: #3498db;
+        }
+        .question-text {
+            font-weight: 600;
+            font-size: 1.05em;
+            margin-bottom: 12px;
+            color: #2c3e50;
+        }
+        label {
+            display: block;
+            margin-bottom: 10px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 5px;
+            background: #fff;
+            border: 1px solid #ddd;
+            transition: background 0.2s;
+        }
+        label:hover {
+            background: #f1f8ff;
+        }
+        input[type="radio"], input[type="checkbox"] {
+            margin-right: 10px;
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            background: #27ae60;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #219150;
+        }
+        #result-container {
+            margin-top: 40px;
+            padding: 30px;
+            background: #e8f8f5;
+            border-left: 6px solid #1abc9c;
+            border-radius: 5px;
+            display: none;
+            text-align: center;
+        }
+        #result-container h2 {
+            background: none;
+            color: #16a085;
+            margin-top: 0;
+        }
+        .feedback {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 0.95em;
+            display: none;
+        }
+        .correct-bg {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .incorrect-bg {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .score-text {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>UJIAN IZIN OPERASIONAL PEKERJAAN SPESIFIK (LIFTING)</h1>
+    
+    <form id="quizForm">
+        <div id="quiz-content"></div>
+        <button type="button" onclick="calculateScore()">Kirim & Lihat Hasil Evaluasi</button>
+    </form>
+
+    <div id="result-container">
+        <h2>Evaluasi Selesai!</h2>
+        <div class="score-text" id="score-text"></div>
+        <p>Silakan gulir ke atas untuk melihat detail jawaban mana saja yang benar dan salah pada setiap soal.</p>
+    </div>
+</div>
+
+<script>
+    // DATA SOAL: Mengandung keseluruhan materi yang disarikan dari kisi-kisi (deduplikasi dari tabel & error format)
+    const quizData = {
+        tf: [
+            ["Signalman adalah satu-satunya personel yang berwenang memberikan aba-aba kepada operator crane selama proses lifting.", true],
+            ["Operator crane boleh mengikuti aba-aba dari siapa saja selama aba-aba tersebut terlihat jelas.", false],
+            ["Penggunaan dua crane secara bersamaan (tandem lifting) memerlukan perencanaan teknis dan koordinasi yang ketat.", true],
+            ["Tag line digunakan untuk menambah kapasitas angkat crane.", false],
+            ["Tag line berfungsi untuk mengendalikan ayunan beban selama pengangkatan.", true],
+            ["Signalman boleh berdiri tepat di bawah beban selama jarak aman terpenuhi.", false],
+            ["Beban yang tergantung tidak boleh dibiarkan tanpa pengawasan.", true],
+            ["Signalman harus berada pada posisi yang terlihat jelas oleh operator crane.", true],
+            ["Isyarat tangan digunakan hanya jika radio komunikasi tidak tersedia.", false],
+            ["Jenis aba-aba crane harus distandarkan agar tidak terjadi salah interpretasi.", true],
+            ["Pengangkatan beban di atas orang diperbolehkan jika beban ringan.", false],
+            ["Penggunaan sling yang aus sebagian masih diperbolehkan untuk beban di bawah kapasitasnya.", false],
+            ["Sling hanya boleh digunakan jika jumlah kawat putus masih berada dalam batas toleransi standar inspeksi yang berlaku.", true],
+            ["Rigger bertanggung jawab atas pemilihan metode pengikatan dan alat bantu angkat.", true],
+            ["Operator crane tetap bertanggung jawab atas keselamatan operasi meskipun telah mengikuti aba-aba signalman.", true],
+            ["Anti two block berfungsi untuk mencegah hook menyentuh ujung boom.", true],
+            ["Crane boleh dioperasikan meskipun salah satu safety device tidak berfungsi, selama beban ringan.", false],
+            ["Pemeriksaan harian (P2H) crane dilakukan untuk mendeteksi potensi bahaya sebelum operasi.", true],
+            ["Signalman wajib menghentikan pekerjaan jika melihat kondisi tidak aman.", true],
+            ["Pengangkatan beban dengan sudut sling terlalu kecil akan meningkatkan gaya tarik pada sling.", true],
+            ["Sling boleh dipendekkan dengan cara diikat simpul agar sesuai kebutuhan.", false],
+            ["Crane harus dihentikan sementara saat terjadi angin kencang yang melebihi batas aman.", true],
+            ["Load chart digunakan untuk mengetahui kapasitas angkat crane pada radius tertentu.", true],
+            ["Operator crane boleh mengandalkan pengalaman tanpa melihat load chart.", false],
+            ["Rigger diperbolehkan menyentuh beban yang berayun untuk mengendalikannya.", false],
+            ["Penggunaan hand signal harus konsisten dan sesuai standar yang berlaku.", true],
+            ["Signalman harus menggunakan APD yang sama lengkapnya dengan rigger.", true],
+            ["Beban harus diangkat secara perlahan untuk memastikan kestabilan.", true],
+            ["Mengangkat beban secara mendadak dapat meningkatkan risiko sling putus.", true],
+            ["Crane boleh diparkir dengan beban masih tergantung jika operator berada di kabin.", false],
+            ["Outrigger berfungsi meningkatkan stabilitas crane saat beroperasi.", true],
+            ["Kondisi tanah yang tidak stabil dapat menyebabkan crane terguling.", true],
+            ["Counterweight termasuk safety device aktif pada mobile crane.", false],
+            ["Signalman wajib memahami area kerja dan potensi bahaya di sekitarnya.", true],
+            ["Pengangkatan malam hari tidak memerlukan penerangan tambahan jika operator berpengalaman.", false],
+            ["Sling harus disimpan di tempat kering dan terlindung dari korosi.", true],
+            ["Pemeriksaan ulang pesawat angkat bertujuan memastikan kelaikan dan keselamatan operasi.", true],
+            ["Operator crane tidak boleh meninggalkan crane saat beban masih tergantung.", true],
+            ["Penggunaan alat bantu angkat yang rusak diperbolehkan jika tidak terlihat parah.", false],
+            ["Signalman harus menghentikan operasi jika aba-aba tidak dipahami operator.", true],
+            ["Pengangkatan beban panjang sebaiknya menggunakan spreader beam.", true],
+            ["Beban boleh diangkat melintasi kendaraan jika jarak aman terpenuhi.", false],
+            ["Sling webbing yang robek seratnya harus langsung diganti.", true],
+            ["Safety factor digunakan untuk menentukan batas aman penggunaan sling.", true],
+            ["Operator crane boleh bekerja tanpa izin operasional jika sudah berpengalaman.", false],
+            ["Pengangkatan beban harus selalu mengikuti SOP yang berlaku.", true],
+            ["Signalman boleh merangkap tugas lain selama tetap memberi aba-aba.", false],
+            ["Komunikasi yang tidak jelas antara operator dan signalman meningkatkan risiko kecelakaan.", true],
+            ["Tujuan utama penerapan K3 dalam pekerjaan lifting adalah mencegah kecelakaan dan melindungi pekerja.", true]
+        ],
+        mcq: [
+            ["Fungsi utama signalman dalam pekerjaan pengangkatan adalah …", ["Mengikat beban", "Mengawasi operator", "Menghentikan pekerjaan", "Memberikan isyarat aman kepada operator", "Mengatur lalu lintas alat"], 3],
+            ["Faktor yang paling memengaruhi stabilitas crane saat pengangkatan adalah …", ["Warna sling", "Panjang hook", "Radius angkat", "Jumlah pekerja", "Kecepatan angin saja"], 2],
+            ["Beban dinamis pada crane terjadi akibat …", ["Beban diam", "Beban ringan", "Gerakan tiba-tiba saat pengangkatan", "Warna sling", "Jenis rigger"], 2],
+            ["Alat pengaman pada hook untuk mencegah sling terlepas disebut …", ["Shackle", "Turnbuckle", "Wire clip", "Safety latch", "Drum"], 3],
+            ["Saat crane beroperasi di area berangin, tindakan paling tepat adalah …", ["Menambah kecepatan", "Mengabaikan kondisi", "Menyesuaikan beban dan menghentikan bila melebihi batas aman", "Mengganti operator", "Mengurangi rigger"], 2],
+            ["Beban maksimum yang diizinkan untuk diangkat dalam kondisi tertentu disebut …", ["Breaking load", "Safety factor", "Working Load Limit (WLL)", "Gross weight", "Dead load"], 2],
+            ["Tujuan penggunaan tag line adalah …", ["Mengikat beban", "Mengangkat sling", "Mengarahkan beban", "Menambah kapasitas", "Mengunci hook"], 2],
+            ["Kondisi sling yang wajib dikeluarkan dari pemakaian adalah …", ["Kotor", "Basah", "Serat putus melebihi batas standar", "Warna pudar", "Terlipat"], 2],
+            ["Pengangkatan beban di atas orang …", ["Boleh jika cepat", "Boleh jika ringan", "Boleh dengan izin", "Dilarang", "Dianjurkan"], 3],
+            ["Alat yang menunjukkan peringatan kelebihan beban adalah …", ["Load chart", "Boom indicator", "Safe Load Indicator (SLI)", "Anemometer", "Angle meter"], 2],
+            ["Saat komunikasi visual terhalang, signalman harus menggunakan …", ["Isyarat tangan", "Peluit", "Radio komunikasi", "Bendera", "Lampu darurat"], 2],
+            ["Faktor utama penyebab kecelakaan lifting adalah …", ["Umur alat", "Cuaca", "Tindakan tidak aman", "Warna crane", "Jenis sling"], 2],
+            ["Penggunaan sling harus memperhatikan …", ["Panjang saja", "Warna saja", "Sudut pengikatan", "Merek pabrik", "Umur rigger"], 2],
+            ["Crane harus dihentikan operasi apabila …", ["Operator lelah", "Jadwal padat", "Alarm keselamatan berbunyi terus-menerus", "Pekerjaan hampir selesai", "Beban ringan"], 2],
+            ["Tujuan load chart pada crane adalah …", ["Menentukan warna sling", "Mengatur rigger", "Menentukan kapasitas aman berdasarkan radius dan boom", "Menentukan jadwal kerja", "Menentukan arah angin"], 2],
+            ["Signalman harus berdiri pada posisi …", ["Di bawah beban", "Di dekat hook", "Terlihat jelas oleh operator dan aman", "Di belakang crane", "Di atas muatan"], 2],
+            ["Kegagalan sling akibat keausan disebut …", ["Overload", "Fatigue", "Abrasi", "Deformasi", "Korosi"], 2],
+            ["Pengangkatan beban panjang sebaiknya menggunakan …", ["Single sling", "Hook langsung", "Lebih dari satu titik pengikatan", "Beban bebas", "Sling simpul"], 2],
+            ["Kepanjangan dari SWL adalah …", ["Safer Work Load", "Safe Work Limit", "Safe Work Loading", "Safety Working Level", "Safe Working Load"], 4],
+            ["Untuk mencegah beban terayun atau berputar saat diangkat, tindakan yang paling tepat adalah …", ["Mengandalkan kecepatan crane", "Ditahan langsung oleh rigger", "Menggunakan tag line", "Mengangkat lebih cepat", "Membiarkan hingga stabil sendiri"], 2],
+            ["Faktor yang tidak memengaruhi kekuatan tali kawat baja (wire rope) adalah …", ["Bahan pembuat", "Pelumasan", "Konstruksi kawat", "Diameter tali", "Warna tali kawat baja"], 4],
+            ["Pihak yang berhak memberikan aba-aba selama operasi lifting adalah …", ["Supervisor bersertifikat rigging", "Foreman tanpa otorisasi", "Signalman", "Semua pekerja di area", "Operator crane"], 2],
+            ["Kondisi berikut yang diperbolehkan pada tali kawat baja adalah …", ["Terkelupas", "Berjumbai", "Kusut", "Tertekuk", "Dilakukan perawatan dan pelumasan"], 4],
+            ["Bahaya yang dapat terjadi dalam pekerjaan lifting antara lain …", ["Beban jatuh", "Sling putus", "Crane terbalik", "Cedera pekerja", "Semua jawaban benar"], 4],
+            ["Cara mengetahui berat beban yang akan diangkat untuk menentukan peralatan angkat yang sesuai adalah melalui …", ["Cargo manifest", "Name plate beban", "Informasi dari pemilik barang", "Perkiraan rigger", "Jawaban A, B, dan C benar"], 4],
+            ["Jika kecepatan angin telah mencapai batas maksimum yang diizinkan saat akan melakukan lifting beban berat, maka tindakan yang benar adalah …", ["Tetap melakukan pengangkatan", "Mengangkat dengan kecepatan tinggi", "Mengurangi jumlah rigger", "Membiarkan beban tergantung", "Menunda pengangkatan hingga kondisi aman"], 4],
+            ["Tenaga kerja yang memiliki kemampuan dan keterampilan khusus dalam mengoperasikan pesawat angkat dan angkut disebut …", ["Safety officer", "Juru ikat", "Pengawas", "Operator", "Mekanik"], 3],
+            ["Pada saat pemindahan beban, rigger/slinger mengendalikan beban agar tidak berayun dengan cara …", ["Menahan beban dengan tangan", "Menggunakan tag line", "Mengandalkan gerakan crane", "Mengurangi kecepatan operator", "Memegang langsung beban"], 1],
+            ["Kejadian yang tidak diinginkan yang mengakibatkan cedera, kerusakan, atau gangguan proses kerja disebut …", ["Tindakan tidak aman", "Kondisi tidak aman", "Near miss", "Hazard", "Accident"], 4],
+            ["Diameter tali serat yang umum digunakan sebagai tag line adalah …", ["10 mm", "12 mm", "14 mm", "16 mm", "18 mm"], 3],
+            ["Apabila pengangkatan melibatkan banyak pelaksana, jumlah pemberi isyarat (signalman) yang diperbolehkan adalah …", ["Lebih dari satu sesuai kondisi", "Semua pekerja boleh memberi isyarat", "Supervisor lapangan", "Operator crane", "Satu orang yang ditunjuk secara resmi"], 4],
+            ["Saat menemukan kondisi yang dapat membahayakan keselamatan orang dalam pekerjaan pengangkatan, personel yang bekerja wajib …", ["Melanjutkan pekerjaan dengan hati-hati", "Segera melapor setelah pekerjaan selesai", "Menangani sendiri tanpa menghentikan pekerjaan", "Menghentikan pekerjaan demi keselamatan", "Menunggu instruksi tertulis"], 3],
+            ["Berikut ini merupakan penyebab kecelakaan kerja pada pengoperasian crane, kecuali …", ["Kesalahan pengoperasian", "Kurangnya perawatan", "Safety device tidak berfungsi", "Kurangnya pelatihan operator", "Mengoperasikan crane sesuai SWL"], 4],
+            ["Jika salah satu mata sling berada di ujung hook saat pengangkatan, maka …", ["Kapasitas hook tidak optimal", "Sling berisiko terlepas", "Kondisi tetap aman", "Tidak berpengaruh", "Jawaban A dan B benar"], 4],
+            ["Alat yang digunakan untuk mengikat benda kerja atau muatan ke pesawat angkat selama proses pengangkatan dan pemindahan disebut …", ["Alat pengaman", "Alat perlindungan", "Alat bantu angkat dan angkut", "Alat pelindung diri", "Alat inspeksi"], 2],
+            ["Fungsi utama outrigger pada truck crane dan mobile crane adalah …", ["Menambah kecepatan angkat", "Memperpanjang boom", "Mengurangi radius kerja", "Meningkatkan stabilitas dan daya angkat crane", "Mempermudah transportasi crane"], 3],
+            ["Emergency stop pada crane harus ditekan apabila …", ["Crane akan mulai beroperasi", "Operator membunyikan klakson", "Alarm peringatan aktif", "Terjadi kondisi darurat yang membahayakan", "Pekerjaan hampir selesai"], 3],
+            ["Webbing sling berwarna abu-abu menunjukkan kapasitas angkat sebesar …", ["1 ton", "2 ton", "3 ton", "4 ton", "5 ton"], 3],
+            ["Lock Out Tag Out (LOTO) dan tanda bahaya dipasang pada crane ketika …", ["Melakukan P2H", "Inspeksi harian", "Perbaikan atau perawatan crane", "Mengisi buku absen", "Pergantian shift"], 2],
+            ["Sudut maksimum kaki sling yang diizinkan pada pengikatan dengan lebih dari satu sling adalah …", ["90 derajat", "100 derajat", "110 derajat", "120 derajat", "130 derajat"], 3],
+            ["Tujuan dilakukan pemeliharaan pada crane adalah, kecuali …", ["Memperpanjang umur peralatan", "Menjamin keselamatan manusia", "Hanya untuk mengikuti aturan yang berlaku", "Mengurangi biaya operasi secara wajar", "Menjaga keandalan alat"], 2],
+            ["Bagian mobile crane yang harus diperiksa sebelum operasi antara lain …", ["Limit switch", "Safety device", "Telescopic boom", "Sistem pendingin saja", "Jawaban A, B, dan C benar"], 4],
+            ["Pengikatan dan pengangkatan beban harus memperhatikan hal-hal berikut, kecuali …", ["Bentuk dan bahan beban", "Berat beban", "Cara pengikatan", "Jenis kendaraan pengangkut sebelumnya", "Titik angkat beban"], 3],
+            ["Pada umumnya truck crane dan mobile crane memiliki komponen berikut yang dipasang saat beroperasi agar seimbang …", ["Crawler", "Boom", "Outrigger", "Lift cylinder", "Counter jib"], 2],
+            ["Jenis-jenis boom yang digunakan pada crane antara lain …", ["Telescopic", "Lattice", "Luffer", "Fixed mast", "Jawaban A, B, dan C benar"], 4],
+            ["Urutan yang benar dalam pengendalian risiko K3 di tempat kerja adalah …", ["Identifikasi, Monitoring, Evaluasi, Pengendalian", "Monitoring, Evaluasi, Pengendalian", "Identifikasi, Evaluasi, Pengendalian, Monitoring", "Identifikasi, Monitoring, Pengendalian", "Evaluasi, Identifikasi, Pengendalian"], 2],
+            ["Pemeliharaan yang bersifat perbaikan terencana, mencakup kegiatan analisis kerusakan, inovasi... disebut …", ["Predictive maintenance", "Corrective maintenance", "Breakdown maintenance", "Daily maintenance", "Preventive maintenance"], 1],
+            ["Metode perawatan yang didasarkan pada hasil pemantauan rutin parameter kondisi peralatan setiap saat disebut …", ["Predictive maintenance", "Corrective maintenance", "Breakdown maintenance", "Daily maintenance", "Preventive maintenance"], 0],
+            ["Fungsi pelumasan pada tali kawat baja (wire rope) yang digunakan pada mobile crane adalah …", ["Mengurangi gesekan", "Melindungi dari timbulnya karat", "Mengurangi keausan kawat", "Menjaga fleksibilitas tali", "Semua jawaban benar"], 4],
+            ["Operator crawler crane tidak boleh meninggalkan crane dengan kondisi muatan yang …", ["Sedikit", "Banyak", "Tergantung", "Tidak tergantung", "Ringan"], 2],
+            ["Sudut pemasangan outrigger terhadap permukaan lantai agar crane stabil adalah …", ["30 derajat", "45 derajat", "60 derajat", "90 derajat", "120 derajat"], 3],
+            ["Untuk menghindari kemungkinan kebakaran, kabin operator dan ruang kontrol crane harus dilengkapi dengan …", ["Alat Pemadam Api Ringan (APAR)", "Lap basah", "Selang air biasa", "Pipa hydrant", "Ember air"], 0],
+            ["Beban maksimum yang diizinkan dari pesawat angkat dan angkut harus ditulis …", ["Pada bagian yang mudah dilihat dan dibaca dengan jelas", "Pada buku catatan pergantian shift", "Di pintu kabin operator", "Pada area trolley saja", "Pada wire rope"], 0],
+            ["Kelebihan penggunaan wire rope sling dibandingkan sling jenis lain adalah, kecuali …", ["Dapat digunakan dengan ikatan choker dan basket", "Memiliki kelenturan yang tinggi", "Tahan terhadap abrasi", "Rasio kekuatan rendah", "Umur pakai relatif panjang"], 3],
+            ["Dalam kondisi pandangan operator crane terhalang beban atau struktur, tindakan yang PALING benar menurut prinsip keselamatan adalah …", ["Operator mengandalkan insting dan pengalaman", "Rigger mendekati operator untuk memberi arahan", "Operator menghentikan crane sampai beban terlihat", "Signalman menjadi satu-satunya pemberi instruksi", "Operator mengikuti aba-aba pekerja terdekat"], 3],
+            ["Dalam kondisi darurat, siapa yang BERHAK memberikan isyarat berhenti kepada operator crane?", ["Hanya operator crane", "Hanya supervisor", "Hanya signalman", "Setiap orang yang melihat potensi bahaya", "Hanya rigger yang tersertifikasi"], 3],
+            ["Jika komunikasi visual antara signalman dan operator crane terputus saat pengangkatan berlangsung, tindakan yang BENAR adalah …", ["Operator melanjutkan pengangkatan secara perlahan", "Signalman mendekati beban untuk memperjelas", "Operator menunggu aba-aba rigger", "Operator segera menghentikan gerakan crane sampai komunikasi aman kembali", "Pengangkatan diteruskan dengan komunikasi verbal seadanya"], 3]
+        ],
+        multi: [
+            ["Tugas dan tanggung jawab utama seorang rigger dalam pekerjaan pengangkatan adalah …", ["Memilih alat bantu angkat sesuai kapasitas kerja aman", "Memeriksa kondisi pengikatan dan alat bantu angkat", "Melakukan perawatan rutin alat angkat", "Mematuhi peraturan dan prosedur keselamatan kerja", "Mengisi laporan administrasi harian"], [0, 1, 3]],
+            ["Kondisi wire rope sling yang menyebabkan sling tidak boleh digunakan adalah …", ["Distorsi struktur tali kawat atau terlipat permanen", "Korosi atau keausan berlebihan pada kawat atau aksesorinya", "Indikasi kawat putus melebihi standar", "Kerusakan membentuk sarang burung", "Permukaan sling kotor"], [0, 1, 2, 3]],
+            ["Penggunaan tag line wajib dilakukan apabila …", ["Beban mengayun akibat angin atau faktor eksternal", "Pergerakan crane menyebabkan beban mengayun tidak terkendali", "Beban diangkat stabil", "Beban berputar atau berpotensi berputar tidak terkendali", "Crane tidak bergerak"], [0, 1, 3]],
+            ["Tag line tidak diperlukan dalam kondisi …", ["Beban tergantung stabil dan tidak berpotensi mengayun", "Operator memiliki kontrol penuh dan kondisi aman terjamin", "Beban berayun karena angin", "Boom bergerak cepat", "Beban berputar bebas"], [0, 1]],
+            ["Hal utama yang harus diperhatikan saat mempersiapkan beban sebelum pengangkatan adalah …", ["Jenis dan karakteristik beban", "Identifikasi material", "Kondisi dan berat aktual beban", "Pelatihan APAR", "Buku Sift"], [0, 1, 2]],
+            ["Kecelakaan kerja dapat mengakibatkan …", ["Cedera, luka, atau kematian", "Kerusakan peralatan atau aset perusahaan", "Pengeluaran perusahaan berkurang", "Jumlah karyawan bertambah", "Terganggunya proses pekerjaan"], [0, 1, 4]],
+            ["Faktor yang dapat menyebabkan kegagalan stabilitas crane adalah …", ["Overload", "Tumpuan outrigger anjlok", "Beban dinamis akibat kecepatan berlebih", "Faktor alam atau kecepatan angin", "Pemeriksaan berkala"], [0, 1, 2, 3]],
+            ["Penyebab kegagalan struktur crane meliputi …", ["Overload", "Fatigue material", "Beban dinamis berlebih", "Operator berpengalaman", "Kurangnya perawatan"], [0, 1, 2, 4]],
+            ["Jenis bahan sling yang digunakan dalam pekerjaan lifting adalah …", ["Wire rope sling", "Chain sling", "Webbing sling", "Fiber rope sling", "Metal mesh sling"], [0, 1, 2, 3, 4]],
+            ["Persyaratan yang harus dimiliki seorang signalman adalah …", ["Memahami standar aba-aba crane", "Berdiri pada posisi yang terlihat jelas oleh operator", "Mengawasi agar area pengangkatan bebas dari orang", "Memahami peraturan keselamatan lifting", "Menggunakan bahasa aba-aba yang sama dengan operator"], [0, 1, 2, 3, 4]],
+            ["Lifting gear dinyatakan layak digunakan apabila …", ["Memiliki nameplate atau tag identitas", "Sertifikat masih berlaku", "SWL/WLL tercantum dengan jelas", "Belum dilakukan pengujian", "Sudah dilakukan color code"], [0, 1, 2, 4]],
+            ["Kondisi yang termasuk kriteria kerusakan hook adalah …", ["Aus ≥ 10% dari ukuran awal", "Wire rope putus", "Retak pada badan hook", "Hook latch rusak atau tidak menutup sempurna", "Sistem pengaman hook tidak berfungsi"], [0, 2, 3]],
+            ["Kondisi yang termasuk kriteria kerusakan shackle adalah …", ["Aus lebih dari 10% termasuk pin", "Karat berlebihan", "Kerusakan akibat panas atau percikan las", "Self-locking hook rusak", "Kerusakan drat pin atau bolt"], [0, 1, 2, 4]],
+            ["Kewenangan seorang rigger dalam pekerjaan lifting meliputi …", ["Melakukan pengikatan beban sesuai prosedur", "Memeriksa alat bantu angkat sebelum digunakan", "Pemberian upah kepada operator", "Pemeriksaan kesehatan operator", "Berkoordinasi dengan operator dan pengawas"], [0, 1, 4]],
+            ["Tujuan penerapan K3 di tempat kerja adalah …", ["Melindungi pekerja dan orang lain di area kerja", "Formalitas perusahaan", "Menjamin sumber produksi digunakan secara aman dan efisien", "Menjamin proses produksi berjalan lancar", "Meminta imbalan"], [0, 2, 3]],
+            ["Dalam mengoperasikan crane, operator dilarang untuk …", ["Mengangkat beban melebihi kapasitas izin", "Melakukan gerakan tiba-tiba yang menimbulkan beban kejut", "Mengoperasikan sesuai SOP", "Mengangkut penumpang", "Melakukan pemeriksaan harian"], [0, 1, 3]],
+            ["Metode penyimpanan webbing sling yang benar adalah …", ["Digantung di tempat bersih", "Dijauhkan dari percikan api", "Dikeringkan dengan panas berlebih", "Dijauhkan dari panas berlebihan", "Dijauhkan dari kerusakan mekanis"], [0, 1, 3, 4]],
+            ["Jenis pemeriksaan dan pengujian crane meliputi …", ["Pemeriksaan pertama", "Pemeriksaan berkala", "Pemeriksaan sesuai kebutuhan", "Pemeriksaan khusus", "Pemeriksaan ulang"], [0, 1, 3, 4]],
+            ["Faktor penyebab kecelakaan kerja dapat berasal dari …", ["Perilaku tidak aman", "Tidak adanya pelatihan keselamatan", "Kondisi lingkungan kerja", "Kondisi cuaca", "Bekerja tanpa APD"], [0, 1, 2, 3, 4]],
+            ["Webbing sling wajib diganti apabila ditemukan kondisi …", ["Kerusakan akibat bahan kimia", "Kerusakan akibat panas", "Abrasi berat", "Robekan (cuts)", "Serat putus (tensile breaks)"], [0, 1, 2, 3, 4]],
+            ["Komponen yang termasuk sistem hoisting mobile crane adalah …", ["Hook", "Jib", "Rear wheel", "Sling", "Load block"], [0, 3, 4]],
+            ["Sumber bahaya di tempat kerja yang berkaitan dengan aktivitas pengangkatan adalah …", ["Pergerakan alat angkat yang tidak terkendali", "Administrasi pekerjaan yang rapi", "Beban yang digantung tanpa pengamanan", "Area kerja dengan penerangan cukup", "Peralatan angkat yang rusak atau tidak layak pakai"], [0, 2, 4]],
+            ["Hierarki pengendalian risiko terdiri dari …", ["Eliminasi", "Substitusi", "Rekayasa teknik", "Administrasi", "APD"], [0, 1, 2, 3, 4]],
+            ["Kondisi yang mengharuskan penghentian pengangkatan adalah …", ["Angin melebihi batas aman", "Sling menunjukkan tanda kerusakan", "Beban melebihi kapasitas crane", "Operator berpengalaman", "Target produksi belum tercapai"], [0, 1, 2]],
+            ["Pengangkatan tandem crane memerlukan …", ["Perencanaan khusus", "Koordinasi ketat antar operator", "Pengawasan kompeten", "Satu operator saja", "Beban ringan"], [0, 1, 2]],
+            ["Alasan utama inspeksi alat bantu angkat sebelum digunakan adalah …", ["Mencegah kecelakaan kerja", "Memastikan alat layak pakai", "Menghindari kegagalan pengangkatan", "Administrasi", "Menghemat waktu"], [0, 1, 2]],
+            ["Komunikasi efektif antara operator dan signalman bertujuan untuk …", ["Menghindari kesalahan manuver", "Menjamin keselamatan personel", "Mengendalikan beban secara aman", "Mempercepat pekerjaan", "Mengurangi dokumentasi"], [0, 1, 2]],
+            ["Prinsip utama keselamatan dalam pekerjaan lifting adalah …", ["Perencanaan yang matang", "Penggunaan alat sesuai kapasitas", "Komunikasi yang jelas", "Kecepatan kerja", "Mengandalkan pengalaman"], [0, 1, 2]]
+        ]
+    };
+
+    let totalQuestions = 0;
+    const quizContainer = document.getElementById('quiz-content');
+
+    // 1. Render True/False
+    quizContainer.innerHTML += `<h2>A. SOAL BENAR-SALAH</h2>`;
+    quizData.tf.forEach((item, index) => {
+        totalQuestions++;
+        const qId = `q_tf_${index}`;
+        const ans = item[1].toString();
+        quizContainer.innerHTML += `
+        <div class="question-block" data-type="tf" data-ans="${ans}">
+            <div class="question-text">${index + 1}. ${item[0]}</div>
+            <label><input type="radio" name="${qId}" value="true"> Benar</label>
+            <label><input type="radio" name="${qId}" value="false"> Salah</label>
+            <div class="feedback"></div>
+        </div>`;
+    });
+
+    // 2. Render MCQ (Single Answer)
+    quizContainer.innerHTML += `<h2>B. SOAL PILIHAN GANDA (1 JAWABAN)</h2>`;
+    quizData.mcq.forEach((item, index) => {
+        totalQuestions++;
+        const qId = `q_mcq_${index}`;
+        const ans = item[2].toString(); // index of correct answer
+        let optionsHtml = '';
+        item[1].forEach((opt, oIndex) => {
+            optionsHtml += `<label><input type="radio" name="${qId}" value="${oIndex}"> ${opt}</label>`;
+        });
+        
+        quizContainer.innerHTML += `
+        <div class="question-block" data-type="mcq" data-ans="${ans}">
+            <div class="question-text">${index + 1}. ${item[0]}</div>
+            ${optionsHtml}
+            <div class="feedback"></div>
+        </div>`;
+    });
+
+    // 3. Render Multi-Select
+    quizContainer.innerHTML += `<h2>C. PILIHAN GANDA LEBIH DARI 1 JAWABAN</h2><p><em>Pilih semua opsi yang menurut Anda benar pada tiap soal.</em></p>`;
+    quizData.multi.forEach((item, index) => {
+        totalQuestions++;
+        const qId = `q_multi_${index}`;
+        const ans = item[2].sort().join(','); 
+        let optionsHtml = '';
+        item[1].forEach((opt, oIndex) => {
+            optionsHtml += `<label><input type="checkbox" name="${qId}" value="${oIndex}"> ${opt}</label>`;
+        });
+        
+        quizContainer.innerHTML += `
+        <div class="question-block" data-type="multi" data-ans="${ans}" data-ans-text="${item[2].map(i => item[1][i]).join('; ')}">
+            <div class="question-text">${index + 1}. ${item[0]}</div>
+            ${optionsHtml}
+            <div class="feedback"></div>
+        </div>`;
+    });
+
+    // Evaluasi Skor
+    function calculateScore() {
+        let score = 0;
+        const blocks = document.querySelectorAll('.question-block');
+
+        blocks.forEach((block) => {
+            const type = block.getAttribute('data-type');
+            const correctAnswer = block.getAttribute('data-ans');
+            const feedback = block.querySelector('.feedback');
+            feedback.style.display = "block";
+            feedback.className = "feedback"; // reset
+            
+            if (type === "tf" || type === "mcq") {
+                const inputs = block.querySelectorAll('input[type="radio"]');
+                let userValue = null;
+                inputs.forEach(input => { if(input.checked) userValue = input.value; });
+
+                let correctText = "";
+                if(type === "tf") correctText = (correctAnswer === "true") ? "Benar" : "Salah";
+                if(type === "mcq") {
+                    const allLabels = block.querySelectorAll('label');
+                    correctText = allLabels[parseInt(correctAnswer)].innerText;
+                }
+
+                if (userValue === correctAnswer) {
+                    score++;
+                    feedback.classList.add('correct-bg');
+                    feedback.innerHTML = `<strong>✔ Jawaban Anda Benar!</strong>`;
+                } else if (userValue === null) {
+                    feedback.classList.add('incorrect-bg');
+                    feedback.innerHTML = `<strong>✖ Anda belum menjawab.</strong> <br>Kunci: ${correctText}`;
+                } else {
+                    feedback.classList.add('incorrect-bg');
+                    feedback.innerHTML = `<strong>✖ Jawaban Anda Salah.</strong> <br>Kunci: ${correctText}`;
+                }
+            } 
+            else if (type === "multi") {
+                const inputs = block.querySelectorAll('input[type="checkbox"]');
+                let userValues = [];
+                inputs.forEach(input => { if(input.checked) userValues.push(input.value); });
+                
+                const userArr = userValues.sort().join(',');
+                const correctTexts = block.getAttribute('data-ans-text').split('; ').map(t => `- ${t}`).join('<br>');
+
+                if (correctAnswer === userArr) {
+                    score++;
+                    feedback.classList.add('correct-bg');
+                    feedback.innerHTML = `<strong>✔ Kombinasi Jawaban Anda Sempurna!</strong>`;
+                } else {
+                    feedback.classList.add('incorrect-bg');
+                    feedback.innerHTML = `<strong>✖ Jawaban kurang tepat/belum lengkap.</strong> <br>Kombinasi yang benar harus mencakup:<br>${correctTexts}`;
+                }
+            }
+        });
+
+        const resultContainer = document.getElementById('result-container');
+        const scoreText = document.getElementById('score-text');
+        resultContainer.style.display = "block";
+        
+        const percentage = Math.round((score / totalQuestions) * 100);
+        scoreText.innerHTML = `Anda menjawab benar <strong>${score}</strong> dari total <strong>${totalQuestions}</strong> soal. <br>Nilai Anda: <strong>${percentage} / 100</strong>`;
+        
+        resultContainer.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
